@@ -10,6 +10,7 @@ import {
   Graphs,
   HOSTNAME0,
   HOSTNAME1,
+  HOST_GROUP_ALIAS,
   Services,
   Sites,
 } from '../constants';
@@ -246,5 +247,26 @@ test.describe('General tests', () => {
     const panelPage = new CmkCEEQueryEditorPage(page, selectors, panelEditPage);
     await panelPage.addPanel();
     await panelPage.assertAggregationVariableExists('MyVariable');
+  });
+
+  test('Host group variables list the host groups', async ({ variableEditPage, selectors, page }) => {
+    await variableEditPage
+      .getByGrafanaSelector(selectors.pages.Dashboard.Settings.Variables.Edit.General.generalNameInputV2)
+      .fill('hostGroup');
+
+    // the editor may re-render while the data source loads, so retry opening the dropdown
+    const hostGroupOption = page.locator('span', { hasText: 'Host group' });
+    await expect(async () => {
+      await page.locator('#object_type').click();
+      await expect(hostGroupOption).toBeVisible({ timeout: 2000 });
+    }).toPass();
+    await hostGroupOption.click();
+
+    await variableEditPage.runQuery();
+    await expect(
+      variableEditPage
+        .getByGrafanaSelector(selectors.pages.Dashboard.Settings.Variables.Edit.General.previewOfValuesOption)
+        .filter({ hasText: HOST_GROUP_ALIAS })
+    ).toBeVisible();
   });
 });

@@ -32,6 +32,8 @@ const FILTER_RESTRICTION: Record<string, Array<keyof FiltersRequestSpec>> = {
     'service_regex',
     'service_in_group',
   ],
+  hostgroup: ['site'],
+  servicegroup: ['site'],
 };
 
 export const VariableQueryEditor = function (props: VariableQueryProps) {
@@ -59,6 +61,8 @@ export const VariableQueryEditor = function (props: VariableQueryProps) {
     { value: 'site', label: 'Site' },
     { value: 'host', label: 'Host' },
     { value: 'service', label: 'Service' },
+    { value: 'hostgroup', label: 'Host group' },
+    { value: 'servicegroup', label: 'Service group' },
   ];
 
   const restrictFilter = FILTER_RESTRICTION[query.objectType];

@@ -3,7 +3,7 @@ export interface NegatableOption {
   negated: boolean;
 }
 
-export type ObjectType = 'host' | 'site' | 'service';
+export type ObjectType = 'host' | 'site' | 'service' | 'hostgroup' | 'servicegroup';
 
 export interface MetricFindQuery {
   filter: Partial<FiltersRequestSpec>;

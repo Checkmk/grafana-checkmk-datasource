@@ -127,6 +127,18 @@ export default class RestApiBackend implements Backend {
     });
   }
 
+  async listGroups(groupType: 'host' | 'service', query: MetricFindQuery): Promise<MetricFindValue[]> {
+    // Groups can only be filtered by site. Other filters may remain in the query
+    // after switching the object type, so they must not end up in the request.
+    const context = createCmkContext(replaceVariables({ site: query.filter?.site }));
+    const choices = await this.autocompleterRequest({
+      ident: 'allgroups',
+      value: '',
+      params: { group_type: groupType, strict: true, context },
+    });
+    return choices.map(([groupName, alias]) => ({ text: alias, value: groupName, expandable: false }));
+  }
+
   async metricFindQuery(query: MetricFindQuery): Promise<MetricFindValue[]> {
     if (query.objectType === 'site') {
       return await this.listSites();
@@ -134,6 +146,10 @@ export default class RestApiBackend implements Backend {
       return await this.listHosts(query);
     } else if (query.objectType === 'service') {
       return await this.listServices(query);
+    } else if (query.objectType === 'hostgroup') {
+      return await this.listGroups('host', query);
+    } else if (query.objectType === 'servicegroup') {
+      return await this.listGroups('service', query);
     }
     throw new Error(`objectType ${query.objectType} not known!`);
   }
