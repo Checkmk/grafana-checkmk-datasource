@@ -25,6 +25,8 @@ CMK_SITE = "cmk"
 CMK_PORT = 5000
 HOME_DIR = os.path.dirname(os.path.abspath(__file__))
 HOSTNAME = ["localhost_grafana0", "localhost_grafana1"]
+HOST_GROUP = "grafana_hosts"
+HOST_GROUP_ALIAS = "Grafana hosts"
 
 TIMEOUT = 110
 
@@ -129,6 +131,13 @@ def create_from(
     site: Site,
     printer: Printer,
 ) -> None:
+    printer.headline("## create host group")
+    if api.get_host_group(HOST_GROUP) is None:
+        printer.info(printer.indent(f"create host group: {HOST_GROUP}"))
+        api.create_host_group(HOST_GROUP, HOST_GROUP_ALIAS)
+    else:
+        printer.success(printer.indent(f"host group {HOST_GROUP} already exists."))
+
     printer.headline("## create folder")
     # TODO: we assume that the rule will exist if the folder exists, but this might not be true.
     if api.get_folder(config.folder_name) is None:
@@ -138,6 +147,12 @@ def create_from(
         api.create_rule(
             name=config.rule_name,
             value=config.rule_value,
+            folder=config.folder_name,
+        )
+        printer.info(printer.indent(f"put hosts of folder {config.folder_name} into {HOST_GROUP}"))
+        api.create_rule(
+            name="host_groups",
+            value=repr(HOST_GROUP),
             folder=config.folder_name,
         )
     else:
@@ -338,6 +353,19 @@ class API:
                 "folder": f"~{folder}",
             },
         ).json()
+
+    def create_host_group(self, name: str, alias: str) -> Dict[str, str]:
+        return self._post(
+            "/domain-types/host_group_config/collections/all",
+            {"name": name, "alias": alias},
+        ).json()
+
+    def get_host_group(self, name: str) -> Union[Dict[str, str], None]:
+        resp = self._get(f"/objects/host_group_config/{name}")
+        if resp.status_code == requests.codes.NOT_FOUND:
+            return None
+        resp.raise_for_status()
+        return resp.json()
 
     def get_hosts(self, folder_name: str) -> list[HostResponse]:
         resp = self._get(f"/objects/folder_config/~{folder_name}/collections/hosts")

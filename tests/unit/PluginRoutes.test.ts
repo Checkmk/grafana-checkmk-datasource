@@ -86,6 +86,8 @@ const sendAllRequests = async (family: EditionFamily) => {
   await backend.metricFindQuery({ objectType: 'site' } as never);
   await backend.metricFindQuery({ objectType: 'host', filter: {} } as never);
   await backend.metricFindQuery({ objectType: 'service', filter: {} } as never);
+  await backend.metricFindQuery({ objectType: 'hostgroup', filter: {} } as never);
+  await backend.metricFindQuery({ objectType: 'servicegroup', filter: {} } as never);
   await backend.getSingleGraph(range(), cloneDeep(graphQuery));
   await backend.autocompleterRequest({ ident: 'sites', value: '', params: {} });
 };

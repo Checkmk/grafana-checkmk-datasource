@@ -2,3 +2,4 @@ dist/
 playwright-report/
 tests/docker/
 tests/results/
+node_modules/

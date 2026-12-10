@@ -3,6 +3,9 @@ import { EditionFamilyLabel } from '../../src/edition';
 export const HOSTNAME0 = 'localhost_grafana0';
 export const HOSTNAME1 = 'localhost_grafana1';
 
+// created by tests/checkmk-docker-hooks/post-start/post-configure-checkmk.py
+export const HOST_GROUP_ALIAS = 'Grafana hosts';
+
 export const TESTDATASOURCENAME0 = 'cmk_test_datasource_0';
 export const TESTDATASOURCENAME1 = 'cmk_test_datasource_1';
 export const TESTDATASOURCENAME2 = 'cmk_test_datasource_2';
